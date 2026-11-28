@@ -41,7 +41,7 @@ class ColumnsCfg:
 @dataclass(frozen=True)
 class DataCfg:
     batch_csv: str = "data/batch_v2_300k.csv"
-    grid_csv: str = "data/grid_data_may_2019_filled.csv"
+    grid_csv: str = "data/grid_pjm_comed_2019.csv"
     columns: ColumnsCfg = field(default_factory=ColumnsCfg)
     h_days: float = 7.0                     # H = the jobs of the first 7 days
     stream_hours: Optional[float] = 360.0   # stream used after H; null = the whole trace

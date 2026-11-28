@@ -26,17 +26,35 @@ python scripts/data/fetch_v2.py run 300000 data/raw/v2_300k
 python scripts/data/build_v2.py data/raw/v2_300k data/batch_v2_300k.csv
 ```
 
-## 2. Grid: PJM day-ahead prices + EIA carbon intensity -> `data/grid_data_may_2019_filled.csv`
+## 2. Grid: PJM day-ahead prices + EIA carbon intensity -> `data/grid_pjm_comed_2019.csv`
 
 | column | meaning |
 |---|---|
-| timestamp_utc | hour, UTC |
-| elec_price_per_kWh | PJM day-ahead hourly LMP, $/MWh / 1000 |
+| timestamp_utc | hour beginning, naive UTC |
+| elec_price_per_kWh | PJM day-ahead hourly LMP (total_lmp_da), zone COMED, $/MWh / 1000 |
 | carbon_intensity_kgCO2_per_kWh | hourly CO2 intensity of PJM's generation (method A below) |
 
-Coverage: every UTC hour from 2019-05-01 00:00 to 2019-06-03 00:00 (the trace ends 1 June 07:00 UTC; jobs run up to
-24 h). `scripts/data/fill_grid.py` (copying 30-31 May into 1-3 June) is no longer used: the PJM download covers the
-window.
+Coverage: every UTC hour from 2019-05-01 00:00 to 2019-06-03 00:00 (793 hours; the trace ends 1 June 07:00 UTC, jobs
+run up to 24 h). `scripts/data/fill_grid.py` (copying 30-31 May into 1-3 June) is no longer used: the PJM download
+covers the window. Prices are not clipped: 2019-05-29 08:00 and 09:00 UTC are negative (-1.12, -1.44 $/MWh).
+
+Build:
+
+1. PJM prices, by hand: PJM Data Miner 2 (https://dataminer2.pjm.com), feed `da_hrl_lmps` (Day-Ahead Hourly LMPs),
+   pnode COMED, type ZONE, EPT dates 2019-04-30 .. 2019-06-02 inclusive; export CSV to `data/da_hrl_lmps.csv` (other
+   zones in the file are ignored; only rows with row_is_current True are used).
+2. EIA-930 generation by fuel (and demand, for the robustness file only), with an EIA API key in .env:
+
+```bash
+python scripts/data/fetch_eia.py                                          # generation by fuel
+python scripts/data/fetch_eia.py PJM 2019-04-30T00 2019-06-03T01 demand   # demand (only for --carbon aC)
+python scripts/data/build_grid.py                 # method A -> data/grid_pjm_comed_2019.csv (data.grid_csv)
+python scripts/data/build_grid.py --carbon aC     # robustness: (a-C) carbon, same prices -> data/grid_carbon_aC.csv
+```
+
+`build_grid.py` writes nothing if any hour of the window is missing or duplicated in PJM or EIA (it lists them); it
+never fills hours. `data/grid_carbon_aC.csv` is not read by default: point data.grid_csv at it for the robustness
+check.
 
 ### Carbon intensity: method A
 

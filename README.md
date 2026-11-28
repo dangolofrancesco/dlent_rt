@@ -22,7 +22,7 @@ pip install -e ".[notebooks,dev]"
 The data files are not in the repository (see `data/README.md`):
 
 * jobs: Google Cluster Trace v3 (2019), one cell, `data/batch_v2_300k.csv` (`scripts/data/fetch_v2.py`, `build_v2.py`);
-* grid: hourly PJM day-ahead prices and EIA carbon intensity, `data/grid_data_may_2019_filled.csv` (`fill_grid.py`).
+* grid: hourly PJM day-ahead prices and EIA carbon intensity, `data/grid_pjm_comed_2019.csv` (`fill_grid.py`).
 
 Without them, generate a synthetic data set in the same format and point the code at it:
 

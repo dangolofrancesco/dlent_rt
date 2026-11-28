@@ -7,7 +7,7 @@ run:
 
 data:
   batch_csv: data/batch_v2_300k.csv               # scripts/data/fetch_v2.py + build_v2.py (or make_synthetic.py)
-  grid_csv: data/grid_data_may_2019_filled.csv    # hourly PJM price + EIA carbon, UTC (scripts/data/fill_grid.py)
+  grid_csv: data/grid_pjm_comed_2019.csv    # hourly PJM price + EIA carbon, UTC (scripts/data/fill_grid.py)
   h_days: 7.0                 # H = the jobs of the first 7 days (Phase 0)
   stream_hours: 360.0         # the stream after H (controlled experiments); null = the whole trace
   columns:

@@ -2,9 +2,9 @@
 Download EIA-930 hourly net generation by energy source for one balancing authority (the Hourly Electric Grid
 Monitor), from the EIA API v2, into data/raw/eia/.
 
-    python scripts/data/fetch_eia.py                                   # PJM, 2019-04-30 00 -> 2019-06-03 00 UTC
-    python scripts/data/fetch_eia.py PJM 2019-04-30T00 2019-06-03T00   # respondent, start, end (UTC hours, inclusive)
-    python scripts/data/fetch_eia.py PJM 2019-04-30T00 2019-06-03T00 demand   # hourly demand (D), for the check only
+    python scripts/data/fetch_eia.py                                   # PJM, hour-ending 2019-04-30 00 -> 2019-06-03 01 UTC (hour-beginning to 06-03 00 after the end-1h shift)
+    python scripts/data/fetch_eia.py PJM 2019-04-30T00 2019-06-03T01   # respondent, start, end (UTC hours, inclusive)
+    python scripts/data/fetch_eia.py PJM 2019-04-30T00 2019-06-03T01 demand   # hourly demand (D), for the check only
 
 API route: electricity/rto/fuel-type-data, frequency "hourly" (= UTC; "local-hourly" would be the BA's local time),
 data column "value" (net generation, MWh in the hour), facets respondent = the BA, all fuel types (EIA-930 codes:
@@ -106,7 +106,7 @@ def fetch_demand(respondent: str, start: str, end: str) -> pd.DataFrame:
     return df[["period", "respondent", "demand_MWh", "value_units", "hour_ending_utc", "hour_beginning_utc"]]
 
 
-def main(respondent: str = "PJM", start: str = "2019-04-30T00", end: str = "2019-06-03T00", what: str = "fuel") -> None:
+def main(respondent: str = "PJM", start: str = "2019-04-30T00", end: str = "2019-06-03T01", what: str = "fuel") -> None:
     OUT.mkdir(parents=True, exist_ok=True)
     kind = "demand" if what == "demand" else "fuel_type"
     stem = f"{respondent.lower()}_{kind}_hourly_{start[:10]}_{end[:10]}"
