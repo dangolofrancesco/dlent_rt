@@ -23,7 +23,7 @@ from dlent_rt.analysis import tables, stats, plots
 QUICK = os.environ.get("DLENT_QUICK", "0") == "1"
 SYNTH = os.environ.get("DLENT_DATA", "") == "synthetic"
 SEEDS_ = SEEDS[:1] if QUICK else SEEDS
-FIG = os.path.abspath("../results/figures"); os.makedirs(FIG, exist_ok=True)
+FIG = os.path.abspath(os.path.join(os.environ.get("DLENT_RESULTS", "../results"), "figures")); os.makedirs(FIG, exist_ok=True)
 md = lambda df: display(Markdown(tables.to_markdown(df)))
 print("data:", load_config().data.batch_csv, "| seeds:", SEEDS_, "| quick:", QUICK)'''
 
@@ -285,6 +285,8 @@ def main():
         nb.cells = [nbf.v4.new_markdown_cell(f"# {title}\n\n{cells[0]}"),
                     nbf.v4.new_code_cell(SETUP)]
         nb.cells += [nbf.v4.new_code_cell(c) for c in cells[1:]]
+        for i, cell in enumerate(nb.cells):          # stable ids: regenerating gives the same files
+            cell["id"] = f"{name[:2]}-{i}"
         nb.metadata["kernelspec"] = {"name": "python3", "display_name": "Python 3", "language": "python"}
         nbf.write(nb, OUT / f"{name}.ipynb")
         print("wrote", name)

@@ -10,6 +10,29 @@ import numpy as np
 import scipy.sparse as sp
 import highspy
 
+_HIGHS_BANNER_SHOWN = False
+
+
+def _new_highs() -> highspy.Highs:
+    """highspy.Highs() without its banner: HiGHS prints it to the process stdout on the first construction in a
+    process, before any option can be set, so that one construction runs with file descriptor 1 on /dev/null."""
+    global _HIGHS_BANNER_SHOWN
+    if _HIGHS_BANNER_SHOWN:
+        return highspy.Highs()
+    import os
+    import sys
+    sys.stdout.flush()
+    saved, null = os.dup(1), os.open(os.devnull, os.O_WRONLY)
+    try:
+        os.dup2(null, 1)
+        h = highspy.Highs()
+    finally:
+        os.dup2(saved, 1)
+        os.close(saved)
+        os.close(null)
+    _HIGHS_BANNER_SHOWN = True
+    return h
+
 
 # LP-RS
 @dataclass
@@ -52,7 +75,7 @@ def solve_lp_rs(
     obj = -(ps * rs)                                 # (ns,)
     c = np.asarray(c, float)
 
-    h = highspy.Highs()
+    h = _new_highs()
     h.setOptionValue("output_flag", False)
     h.setOptionValue("presolve", "on" if presolve else "off")
     # Tight tolerances: the per-tick coefficients are tiny (p_j r_j ~ 1e-7), inside HiGHS's default tolerances
