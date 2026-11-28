@@ -3,8 +3,8 @@ Build the job file data/batch_v2_30k.csv from the raw outputs of scripts/data/fe
 It replaces scripts/data/data_generator.py for the new path; data_generator.py stays as it was, so the old file
 data/batch_may2019_30k.csv can still be rebuilt.
 
-    dlent_venv/bin/python scripts/data/build_v2.py                                        # 30k
-    dlent_venv/bin/python scripts/data/build_v2.py data/raw/v2_300k data/batch_v2_300k.csv   # 300k
+    python scripts/data/build_v2.py                                        # 30k
+    python scripts/data/build_v2.py data/raw/v2_300k data/batch_v2_300k.csv   # 300k
 
 One row per job (instances = the job's instances that have usage rows, i.e. that ran):
   arrival_utc         2019-05-01 07:00 UTC + (first usage start - 600 s), with its time zone (+00:00)

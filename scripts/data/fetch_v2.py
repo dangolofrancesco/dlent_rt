@@ -1,11 +1,11 @@
 """
 New fetch (week 32, step 2): a uniform, reproducible sample of JOBS of cell a that start and end inside the trace.
 
-    dlent_venv/bin/python scripts/data/fetch_v2.py dry    # dry run of the two table scans: GB and estimated cost
-    dlent_venv/bin/python scripts/data/fetch_v2.py run    # dry run again, refuse above MAX_GB, then run
-    dlent_venv/bin/python scripts/data/fetch_v2.py run 300000 data/raw/v2_300k   # sample size and output folder
+    python scripts/data/fetch_v2.py dry    # dry run of the two table scans: GB and estimated cost
+    python scripts/data/fetch_v2.py run    # dry run again, refuse above MAX_GB, then run
+    python scripts/data/fetch_v2.py run 300000 data/raw/v2_300k   # sample size and output folder
 
-    dlent_venv/bin/python scripts/data/fetch_v2.py reuse 300000 data/raw/v2_300k _script<id>   # see below
+    python scripts/data/fetch_v2.py reuse 300000 data/raw/v2_300k _script<id>   # see below
 
 The sample is the N smallest fingerprints, so a larger N with the same SALT is a SUPERSET of a smaller one.
 "reuse": run only the sample and the two per-sample SELECTs of SCRIPT on the TEMP tables (iu, ie, pop) that an

@@ -1,7 +1,7 @@
 """
 Fill the hourly price / carbon file to 3 June 2019 00:00 UTC (week 32). The PJM file ends at 1 June 2019 03:00 UTC.
 
-    dlent_venv/bin/python scripts/data/fill_grid.py
+    python scripts/data/fill_grid.py
 
 Every missing hour h after the last row, up to and including 2019-06-03 00:00 UTC, copies price AND carbon intensity
 from the same hour of day on 30 or 31 May: day 1 June -> 30 May, 2 June -> 31 May, 3 June -> 30 May (the two days in

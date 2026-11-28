@@ -16,6 +16,7 @@ results/
 .env
 *credentials*.json
 cloud-pricing-sim-*.json
+*service-account*.json
 
 # OS
 .DS_Store
