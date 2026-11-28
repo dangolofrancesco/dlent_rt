@@ -1,0 +1,4 @@
+# Overlay for the synthetic data set (DLENT_DATA=synthetic): scripts/data/make_synthetic.py writes these files.
+data:
+  batch_csv: data/synthetic/batch_synthetic.csv
+  grid_csv: data/synthetic/grid_synthetic.csv

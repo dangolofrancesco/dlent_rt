@@ -1,0 +1,23 @@
+[build-system]
+requires = ["setuptools>=61"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "dlent-rt"
+version = "1.0.0"
+description = "DLENT-RT: online multi-objective admission and pricing of cloud jobs (thesis code)"
+readme = "README.md"
+requires-python = ">=3.10"
+authors = [{ name = "Francesco D'Angolo" }]
+dependencies = ["numpy>=1.24", "scipy>=1.11", "pandas>=2.0", "pyyaml>=6.0", "matplotlib>=3.7", "highspy>=1.7"]
+
+[project.optional-dependencies]
+notebooks = ["jupyterlab", "nbformat", "nbconvert", "ipykernel"]
+data = ["google-cloud-bigquery", "db-dtypes"]
+dev = ["pytest"]
+
+[tool.setuptools.packages.find]
+include = ["dlent_rt*"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]

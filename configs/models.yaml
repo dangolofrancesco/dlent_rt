@@ -1,0 +1,24 @@
+# The models compared in the thesis: final.yaml plus these overrides.
+
+DLENT-RT: {}                          # the proposed model
+
+THEO:                                 # the paper's DLENT (Zhang & Cheung 2025): real thinning, frozen oracle
+  oracle: {kind: frozen}
+  thinning: {mode: real, p: 0.65}     # p_U of the paper's formula at our constants
+  tests: {test2: {fac: 0.601}}        # fac = p_U (1 - xi_adm)
+
+A_THIN:                               # ablation: real thinning instead of the gate + virtual thinning
+  thinning: {mode: real, p: 0.25}
+
+A_ORACLE:                             # ablation: the frozen oracle instead of the live one
+  oracle: {kind: frozen}
+
+NOLEARN:                              # Phase 0 prices forever: no tests, no ReInit
+  learning: {enabled: false}
+  tests: {enabled: false}
+
+GREEDY:                               # every type with positive expected reward that fits (tau = 0)
+  oracle: {kind: frozen}
+  learning: {enabled: false}
+  tests: {enabled: false}
+  policy: {tau_zero: true}

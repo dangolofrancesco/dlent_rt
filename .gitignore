@@ -1,0 +1,21 @@
+# Python
+__pycache__/
+*.pyc
+*.egg-info/
+.venv/
+dlent_venv/
+.pytest_cache/
+.ipynb_checkpoints/
+
+# data and results (not committed: see data/README.md)
+data/*
+!data/README.md
+results/
+
+# credentials (BigQuery service account, API keys)
+.env
+*credentials*.json
+cloud-pricing-sim-*.json
+
+# OS
+.DS_Store

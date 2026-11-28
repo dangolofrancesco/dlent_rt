@@ -1,0 +1,130 @@
+# DLENT-RT: the final configuration (the model evaluated in the thesis).
+# Every model and experiment starts from this file: configs/models.yaml and configs/scenarios.yaml only
+# override a few keys. Keys are checked strictly against dlent_rt/config.py (a typo raises).
+
+run:
+  seed: 42                    # bids of H and of the stream, and the coins; arrivals come from the trace
+
+data:
+  batch_csv: data/batch_v2_300k.csv               # scripts/data/fetch_v2.py + build_v2.py (or make_synthetic.py)
+  grid_csv: data/grid_data_may_2019_filled.csv    # hourly PJM price + EIA carbon, UTC (scripts/data/fill_grid.py)
+  h_days: 7.0                 # H = the jobs of the first 7 days (Phase 0)
+  stream_hours: 360.0         # the stream after H (controlled experiments); null = the whole trace
+  columns:
+    collection_id: collection_id
+    datetime: arrival_utc     # time-zone aware; converted to naive UTC
+    priority: priority_tier   # Google tiers 1..5 (bin edges -1, 99, 115, 119, 359)
+    scheduling_class: scheduling_class
+    requested_cpu: CPU        # SUM of the instances' first requests (machines)
+    requested_ram: RAM
+    duration_hours: duration  # job span; used only where the CPU request is 0
+    cpu_hours_real: CPU_hours_real   # effective duration = CPU_hours_real / CPU
+
+time:
+  tick_seconds: 1.0
+  d_cap_hours: 24.0
+  duration_floor_hours: 0.016667    # 1 minute
+  d_max_ratio_abort: 0.10
+
+hardware:
+  n_profiles: 32              # k-means++ profiles in log space, fitted on H
+  log_space: true
+  fit_on: H
+  hw_floor: 1.0e-5
+
+limits:
+  quota_share: 0.2            # Q = 0.2 c (fixed point with c = f x mean demand of H after the quota)
+  quota_tol: 0.01
+  xi_warn_threshold: 0.25        # xi = a_max / c = 0.2 by the quota (declared)
+
+capacity:
+  f: 0.5                      # c = f x mean offered demand of H
+
+energy_model:
+  machine_cores: 64
+  machine_ram_gb: 256
+  p_core: 15.0                # W per core
+  p_gb: 0.35                  # W per GB
+  pue: 1.10
+
+bid:
+  gamma1: 0.0332              # $ per vCPU-hour
+  gamma2: 0.00445             # $ per GiB-hour
+  sigma: 0.3                  # log-space std of the markup b / cost base
+  sigma_update: phase         # the bid law is refitted on each ReInit window
+
+normalization:
+  quantile: 0.90              # carbon scale s_C = D_q / K_q on H
+
+objective:
+  lambda1: 1.0                # customer value V
+  lambda2: 1.0                # profit Pi
+  lambda3: 1.0                # carbon cost K
+
+grid:
+  k_star: 128
+  priority_classes: [1, 2, 3, 4, 5]
+
+confidence:
+  delta: null                 # paper's error parameters only (diagnostics, THEO with thinning.p = null)
+  delta_power: 3
+
+constants:
+  xi_override: 0.001
+  gamma_override: 1.0         # Tests 2-3: rewards in units of r_max (Phase 0's largest positive r~)
+  r_max_quantile: 0.8
+
+oracle:
+  kind: live                  # live: the job's own power, the price and carbon of now | frozen: type averages
+
+lp:
+  presolve: true
+
+thinning:
+  mode: virtual               # virtual: only inside Test 1 (the policy is not thinned) | real | none
+  p: 0.25
+
+tests:
+  enabled: true
+  L: 28.26                    # confidence cost of the empirical-Bernstein margins
+  delta: 0.05
+  c_gamma: 0.01               # g = c_gamma * gamma
+  warmup_hours: 6.0           # Tests 2 and 3
+  refresh_hours: 1.0          # refit of the bid law and of the benchmark (also on doubling of n)
+  refit_min_arrivals: 500
+  test1:
+    enabled: true
+    warmup_hours: 24.0
+    reject_duration: estimated   # gate-rejected jobs: column's estimated duration | trace (true duration)
+  test2:
+    enabled: true
+    fac: 0.999
+  test3:
+    enabled: true
+  timeout:
+    enabled: true
+    first_hours: 48.0         # then 2 x the previous phase
+
+reinit:
+  min_window_hours: 6.0
+  merge_after: [timeout]      # statistics merged after a timeout, replaced after Tests 1-3
+
+phase_transition:
+  n_min: 80
+
+learning:
+  enabled: true
+
+policy:
+  tau_zero: false
+  tau_schedule: null
+
+online:
+  bid_seed_offset: 1
+  thinning_seed_offset: 2
+
+scenario:
+  kind: none
+  factor: 1.0
+  t_star_hours: 240.0
+  period_hours: 96.0
