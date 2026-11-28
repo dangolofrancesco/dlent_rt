@@ -13,7 +13,7 @@ dependencies = ["numpy>=1.24", "scipy>=1.11", "pandas>=2.0", "pyyaml>=6.0", "mat
 
 [project.optional-dependencies]
 notebooks = ["jupyterlab", "nbformat", "nbconvert", "ipykernel"]
-data = ["google-cloud-bigquery", "db-dtypes"]
+data = ["google-cloud-bigquery", "db-dtypes", "python-dotenv"]
 dev = ["pytest"]
 
 [tool.setuptools.packages.find]

@@ -13,8 +13,9 @@ compared with, the benchmarks, the 16 non-stationary scenarios, and one notebook
 ## Install
 
 ```bash
-python -m venv .venv && source .venv/bin/activate
-pip install -e ".[notebooks,dev]"
+python -m venv .venv
+source .venv/bin/activate
+pip install -r requirements.txt
 ```
 
 ## Data
